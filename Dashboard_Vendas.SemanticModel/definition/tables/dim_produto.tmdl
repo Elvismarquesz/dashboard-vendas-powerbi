@@ -1,0 +1,45 @@
+table dim_produto
+	lineageTag: 7cbe4b86-3556-4baf-ac1f-c70d5f8d0ec9
+
+	column id_produto
+		dataType: int64
+		lineageTag: 11e05c58-e542-410f-9ecb-4ba9f69030c8
+		summarizeBy: none
+		sourceColumn: id_produto
+
+	column produto
+		dataType: string
+		lineageTag: 159fc333-1b3d-49f9-8d44-6c76716b2ffb
+		summarizeBy: none
+		sourceColumn: produto
+
+	column categoria
+		dataType: string
+		lineageTag: c8c53032-d539-4b51-9af5-d0e7f779be01
+		summarizeBy: none
+		sourceColumn: categoria
+
+	column preco
+		dataType: double
+		formatString: "R$" #,##0.00
+		lineageTag: 1762e2e4-66a7-4c3d-a874-ba55dba84c8b
+		summarizeBy: none
+		sourceColumn: preco
+
+	column custo
+		dataType: double
+		formatString: "R$" #,##0.00
+		lineageTag: fe70bfed-be4b-4e30-aec5-db404366b248
+		summarizeBy: none
+		sourceColumn: custo
+
+	partition dim_produto = m
+		mode: import
+		source =
+				let
+					Fonte = Csv.Document(Binary.Decompress(Binary.FromText("ZZVLbuNGEIb3AnQHwutKo5/s5tJvZ2AHhqWZyS5oUW2bGIrtaZJIco6cwLMJnG3mBrxY/pb8iDUrQeLHqr/+eqhZ//aQ4nocIr181n4IdzE1Hr+EGt/HfojzmaDFxqfh4T52ofhV0GkbhjR975o69iQF50waEqYyrHLzmaSzzB21YxhiHO7f45VzzGmySrOqnM8UHWxjF8tPheEHBwd7wVVVMqlJlK5iVs1nmo5984cv1qFYxM0e7KxgwkBRWTJn5jOz0/27H+o9FUIrICUJXgkmq/mspIOlXwEpxI8qnMjxyDjLLDRbaEgp3Pl1TMVyTKu4L5qzSpGwkgkxnzk6nr5tQvLFYT00sdu3T8ksWhhpGeiKfolDWMX4pbhOkX7ubmPaTI9DU/vMlEwLqJaaOVgtOB1cxa4ZIETarPsdb6TTTFhSTitmMi9oGeoWwourUE/fsoT9V0p4qEhpa5mGMULSVRz7UJx71PAelrLizKE5CuGhHe8tFieFWB6950qJ2rgkrVArh4NC0+ewqv2muDh5j1ohmJVk8GEkQEMXwa979OXjYi+qyY5xQcpyxRRmQ5R0A++2bfnc/HTWFOUPxVVMOxRX4s38hqXDJhVn6U+Udux7SHUcTsExg5kG4Oiwf2jSNuZNXE3fd5hByqokxRHPAqvw820YAsgdgKVweQhKFAIXJafL5uvYrJtbCEGwF0obzAiVyjGLdFLQp9ANTfuGOEhGD4xT25GWkq59F1pfnLbT05ByWVtOqawY42S2+RRdj2kvGSIpS0JwzAQQTZfjpummR+x7cXl68kxVKucTmLASDUDI5fRP1/TFcUypWXs67R9iGgIJx9EqdJ9bg5YBLemoqZsa041RT7GQ1RvMrWZwo5RMZ9Tiyc6tF8JWueOkod+gM9LRhW+HkEKPjfxy97+0KLSEQK6qXayKjiL8OBuH3revHGafVZJkDoszwzHF9T2MLZapae/f8hpu88Apji2EcUrQOZbb3wKcntIm+/uCSmvzscAaGsd0Pl6SbkI7/XvXxOL8evGm0biScU0OTePYC6Xog/+Kc+ihAhYagX2xJLep8TgftU3TZ9+uU9g042bHCZsvKlUSPgMzwNrpb198CL7rd4iUCJXPGBMaSPla5se08t1zvnwPIQfm5yOAGZj+qsc29rsr2j6LyrtJ0sBdTIdycLWbnnbPNGZGo3CYabNJ1etQ+H70LwGM2gaQDNZo/mbNcTs99n0+NTs1+J8oUVU+7PPZfw==", BinaryEncoding.Base64), Compression.Deflate), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Cab = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+					Tipos = Table.TransformColumnTypes(Cab, {{"id_produto", Int64.Type}, {"produto", type text}, {"categoria", type text}, {"preco", type number}, {"custo", type number}}, "en-US")
+				in
+					Tipos
+

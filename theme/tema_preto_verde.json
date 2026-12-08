@@ -1,0 +1,29 @@
+{
+  "name": "Black & Green",
+  "dataColors": ["#00E676","#22D3EE","#FBBF24","#A78BFA","#F87171","#00A152","#64748B","#F472B6"],
+  "background": "#0A0A0A",
+  "foreground": "#F2F2F2",
+  "tableAccent": "#00E676",
+  "good": "#00E676",
+  "neutral": "#FBBF24",
+  "bad": "#F87171",
+  "maximum": "#00E676",
+  "center": "#FBBF24",
+  "minimum": "#1B3A2A",
+  "textClasses": {
+    "label": {"fontFace": "Segoe UI", "fontSize": 10, "color": "#B8B8B8"},
+    "title": {"fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#F2F2F2"},
+    "callout": {"fontFace": "Segoe UI Semibold", "fontSize": 28, "color": "#00E676"},
+    "header": {"fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#F2F2F2"}
+  },
+  "visualStyles": {
+    "*": {"*": {
+      "background": [{"color": {"solid": {"color": "#141414"}}, "transparency": 0}],
+      "border": [{"show": true, "color": {"solid": {"color": "#1F2A24"}}, "radius": 10}],
+      "title": [{"show": true, "fontColor": {"solid": {"color": "#F2F2F2"}}, "fontSize": 12}],
+      "categoryAxis": [{"labelColor": {"solid": {"color": "#B8B8B8"}}, "gridlineShow": false}],
+      "valueAxis": [{"labelColor": {"solid": {"color": "#B8B8B8"}}, "gridlineColor": {"solid": {"color": "#222222"}}}]
+    }},
+    "page": {"*": {"background": [{"color": {"solid": {"color": "#0A0A0A"}}, "transparency": 0}]}}
+  }
+}

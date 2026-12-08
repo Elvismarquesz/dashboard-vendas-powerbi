@@ -1,0 +1,41 @@
+id_produto,produto,categoria,preco,custo
+1,Smartphone X1,Eletrônicos,2100.25,1595.98
+2,Fone Bluetooth,Eletrônicos,988.84,734.96
+3,"Smart TV 50""",Eletrônicos,2396.24,1689.73
+4,Caixa de Som,Eletrônicos,2871.15,2166.85
+5,Smartwatch,Eletrônicos,1436.86,1091.29
+6,"Tablet 10""",Eletrônicos,816.85,587.76
+7,Carregador Turbo,Eletrônicos,230.93,172.11
+8,Câmera Action,Eletrônicos,2132.15,1527.1
+9,Notebook Pro,Informática,1526.41,1024.88
+10,"Monitor 27""",Informática,5284.17,3843.58
+11,Teclado Mecânico,Informática,5261.13,3477.49
+12,Mouse Gamer,Informática,2290.8,1633.51
+13,SSD 1TB,Informática,6227.02,4332.06
+14,Webcam HD,Informática,711.72,511.52
+15,Headset USB,Informática,5527.01,3703.33
+16,Roteador Wi-Fi 6,Informática,5269.48,3467.03
+17,Air Fryer,Casa,680.58,385.25
+18,Aspirador Robô,Casa,503.96,309.47
+19,Cafeteira,Casa,1008.93,611.9
+20,Liquidificador,Casa,1045.11,638.75
+21,Ventilador,Casa,869.12,583.85
+22,Panela Elétrica,Casa,335.25,215.9
+23,Purificador,Casa,169.37,110.17
+24,Luminária LED,Casa,193.12,124.62
+25,Tênis Corrida,Esporte,1801.78,1075.72
+26,Bicicleta Aro 29,Esporte,1074.3,662.42
+27,Esteira,Esporte,791.52,415.53
+28,Halteres 10kg,Esporte,1835.62,1039.42
+29,Bola Futsal,Esporte,528.92,291.5
+30,Mochila Trilha,Esporte,507.72,302.19
+31,Garrafa Térmica,Esporte,2771.29,1558.46
+32,Relógio GPS,Esporte,1586.04,883.01
+33,Jaqueta,Moda,513.57,207.72
+34,Camiseta Premium,Moda,175.98,92.78
+35,Calça Jeans,Moda,223.5,109.14
+36,Mochila Urbana,Moda,166.04,62.58
+37,Óculos de Sol,Moda,532.0,255.67
+38,Boné,Moda,410.49,191.79
+39,Tênis Casual,Moda,553.0,252.6
+40,Relógio Clássico,Moda,195.68,96.24

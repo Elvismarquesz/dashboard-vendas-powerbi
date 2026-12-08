@@ -1,0 +1,51 @@
+// =====================================================================
+// MEDIDAS DAX — crie uma tabela vazia "_Medidas" (Enter Data) e cole aqui
+// =====================================================================
+
+// ---------- Base ----------
+Receita = SUMX(fato_vendas, fato_vendas[quantidade] * fato_vendas[preco_unitario] * (1 - fato_vendas[desconto]))
+Custo   = SUMX(fato_vendas, fato_vendas[quantidade] * fato_vendas[custo_unitario])
+Lucro   = [Receita] - [Custo]
+Margem % = DIVIDE([Lucro], [Receita])
+Pedidos = DISTINCTCOUNT(fato_vendas[id_venda])
+Unidades = SUM(fato_vendas[quantidade])
+Clientes Ativos = DISTINCTCOUNT(fato_vendas[id_cliente])
+Ticket Médio = DIVIDE([Receita], [Pedidos])
+Desconto Médio % = AVERAGE(fato_vendas[desconto])
+
+// ---------- Inteligência de tempo ----------
+Receita LY = CALCULATE([Receita], SAMEPERIODLASTYEAR(dim_calendario[data]))
+Crescimento YoY % = IF(HASONEVALUE(dim_calendario[ano]), DIVIDE([Receita] - [Receita LY], [Receita LY]), BLANK())
+Receita YTD = TOTALYTD([Receita], dim_calendario[data])
+Receita MM3 = AVERAGEX(DATESINPERIOD(dim_calendario[data], MAX(dim_calendario[data]), -3, MONTH), [Receita])
+Receita Mês Anterior = CALCULATE([Receita], PREVIOUSMONTH(dim_calendario[data]))
+Crescimento MoM % = DIVIDE([Receita] - [Receita Mês Anterior], [Receita Mês Anterior])
+
+// ---------- Análise ----------
+% do Total = DIVIDE([Receita], CALCULATE([Receita], ALLSELECTED()))
+Ranking Produto = RANKX(ALLSELECTED(dim_produto[produto]), [Receita], , DESC, DENSE)
+Receita Top 5 Produtos = 
+    CALCULATE([Receita], TOPN(5, ALLSELECTED(dim_produto[produto]), [Receita], DESC))
+Receita Acumulada % (Pareto) =
+VAR _atual = [Receita]
+VAR _acum  = CALCULATE([Receita], FILTER(ALLSELECTED(dim_produto[produto]), [Receita] >= _atual))
+RETURN DIVIDE(_acum, CALCULATE([Receita], ALLSELECTED(dim_produto[produto])))
+
+// ---------- Meta (use um parâmetro "What-if" chamado Meta) ----------
+Meta Receita = [Receita LY] * (1 + 'Meta Crescimento'[Meta Crescimento Valor])
+Atingimento Meta % = DIVIDE([Receita], [Meta Receita])
+
+// ---------- Formatação condicional / UX ----------
+Cor Crescimento = IF([Crescimento YoY %] >= 0, "#00E676", "#F87171")
+Seta YoY = IF([Crescimento YoY %] >= 0, "▲ ", "▼ ") & FORMAT(ABS([Crescimento YoY %]), "0.0%")
+Título Dinâmico = "Receita — " & SELECTEDVALUE(dim_calendario[ano], "Todos os anos")
+Última Atualização = "Atualizado em " & FORMAT(MAX(fato_vendas[data]), "dd/mm/yyyy")
+
+// ---------- Tabela Calendário (alternativa em DAX) ----------
+dim_calendario = 
+ADDCOLUMNS(
+    CALENDAR(DATE(2024,1,1), DATE(2025,12,31)),
+    "ano", YEAR([Date]), "mes_num", MONTH([Date]),
+    "mes", FORMAT([Date], "mmm"), "trimestre", "T" & QUARTER([Date]),
+    "dia_semana", FORMAT([Date], "dddd"), "ano_mes", FORMAT([Date], "yyyy-MM")
+)

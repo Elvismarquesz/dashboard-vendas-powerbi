@@ -1,0 +1,12 @@
+relationship 52e6b438-0000-4000-8000-269ef2a74de4
+	fromColumn: fato_vendas.data
+	toColumn: dim_calendario.data
+
+relationship 6513270e-0000-4000-8000-0c5ca6a3a450
+	fromColumn: fato_vendas.id_produto
+	toColumn: dim_produto.id_produto
+
+relationship 128b2f33-0000-4000-8000-892fd23f0824
+	fromColumn: fato_vendas.id_cliente
+	toColumn: dim_cliente.id_cliente
+

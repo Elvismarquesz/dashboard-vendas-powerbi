@@ -1,0 +1,9 @@
+EVALUATE
+ROW(
+  "linhas", COUNTROWS(fato_vendas),
+  "pedidos", [Pedidos],
+  "receita", [Receita],
+  "datas_distintas", DISTINCTCOUNT(fato_vendas[data]),
+  "linhas_2024", CALCULATE(COUNTROWS(fato_vendas), dim_calendario[ano] = 2024),
+  "receita_2024", CALCULATE([Receita], dim_calendario[ano] = 2024)
+)

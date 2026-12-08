@@ -1,0 +1,50 @@
+// ============================================================================
+// TODAS AS MEDIDAS DE UMA VEZ — Exibição de consulta DAX (DAX query view)
+// Como usar:
+//  1) Power BI Desktop > ícone "Exibição de consulta DAX" (4º ícone, barra lateral esquerda)
+//  2) Cole TUDO neste editor
+//  3) Clique em "Atualizar modelo: adicionar novas medidas" (aparece acima do DEFINE)
+// Pré-requisito: tabelas fato_vendas, dim_produto, dim_cliente e dim_calendario carregadas
+// e relacionadas pelas chaves (dim_calendario[data] -> fato_vendas[data]).
+// As medidas ficam na tabela fato_vendas (sem precisar criar tabela auxiliar).
+// ============================================================================
+DEFINE
+    // ---------- Base ----------
+    MEASURE fato_vendas[Receita] = SUMX(fato_vendas, fato_vendas[quantidade] * fato_vendas[preco_unitario] * (1 - fato_vendas[desconto]))
+    MEASURE fato_vendas[Custo] = SUMX(fato_vendas, fato_vendas[quantidade] * fato_vendas[custo_unitario])
+    MEASURE fato_vendas[Lucro] = [Receita] - [Custo]
+    MEASURE fato_vendas[Margem %] = DIVIDE([Lucro], [Receita])
+    MEASURE fato_vendas[Pedidos] = DISTINCTCOUNT(fato_vendas[id_venda])
+    MEASURE fato_vendas[Unidades] = SUM(fato_vendas[quantidade])
+    MEASURE fato_vendas[Clientes Ativos] = DISTINCTCOUNT(fato_vendas[id_cliente])
+    MEASURE fato_vendas[Ticket Médio] = DIVIDE([Receita], [Pedidos])
+    MEASURE fato_vendas[Desconto Médio %] = AVERAGE(fato_vendas[desconto])
+
+    // ---------- Inteligência de tempo ----------
+    MEASURE fato_vendas[Receita LY] = CALCULATE([Receita], SAMEPERIODLASTYEAR(dim_calendario[data]))
+    MEASURE fato_vendas[Crescimento YoY %] = IF(HASONEVALUE(dim_calendario[ano]), DIVIDE([Receita] - [Receita LY], [Receita LY]), BLANK())
+    MEASURE fato_vendas[Receita YTD] = TOTALYTD([Receita], dim_calendario[data])
+    MEASURE fato_vendas[Receita MM3] = AVERAGEX(DATESINPERIOD(dim_calendario[data], MAX(dim_calendario[data]), -3, MONTH), [Receita])
+    MEASURE fato_vendas[Receita Mês Anterior] = CALCULATE([Receita], PREVIOUSMONTH(dim_calendario[data]))
+    MEASURE fato_vendas[Crescimento MoM %] = DIVIDE([Receita] - [Receita Mês Anterior], [Receita Mês Anterior])
+
+    // ---------- Análise ----------
+    MEASURE fato_vendas[% do Total] = DIVIDE([Receita], CALCULATE([Receita], ALLSELECTED()))
+    MEASURE fato_vendas[Ranking Produto] = RANKX(ALLSELECTED(dim_produto[produto]), [Receita], , DESC, DENSE)
+    MEASURE fato_vendas[Receita Top 5 Produtos] = CALCULATE([Receita], TOPN(5, ALLSELECTED(dim_produto[produto]), [Receita], DESC))
+    MEASURE fato_vendas[Receita Acumulada % (Pareto)] =
+        VAR _atual = [Receita]
+        VAR _acum = CALCULATE([Receita], FILTER(ALLSELECTED(dim_produto[produto]), [Receita] >= _atual))
+        RETURN DIVIDE(_acum, CALCULATE([Receita], ALLSELECTED(dim_produto[produto])))
+
+    // ---------- Meta (fixa em +10% sobre o ano anterior; edite o 0.10 se quiser) ----------
+    MEASURE fato_vendas[Meta Receita] = [Receita LY] * (1 + 0.10)
+    MEASURE fato_vendas[Atingimento Meta %] = DIVIDE([Receita], [Meta Receita])
+
+    // ---------- Formatação condicional / UX ----------
+    MEASURE fato_vendas[Cor Crescimento] = IF([Crescimento YoY %] >= 0, "#00E676", "#F87171")
+    MEASURE fato_vendas[Seta YoY] = IF([Crescimento YoY %] >= 0, "▲ ", "▼ ") & FORMAT(ABS([Crescimento YoY %]), "0.0%")
+    MEASURE fato_vendas[Título Dinâmico] = "Receita — " & SELECTEDVALUE(dim_calendario[ano], "Todos os anos")
+    MEASURE fato_vendas[Última Atualização] = "Atualizado em " & FORMAT(MAX(fato_vendas[data]), "dd/mm/yyyy")
+
+EVALUATE ROW("status", "medidas prontas para adicionar ao modelo")

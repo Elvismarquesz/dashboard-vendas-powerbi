@@ -1,0 +1,78 @@
+table dim_calendario
+	lineageTag: ae81e5c3-168b-4a66-aa70-2fcc2730391e
+	dataCategory: Time
+
+	column data
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: a9597b44-ce18-4111-afd6-78d2a12b313c
+		summarizeBy: none
+		sourceColumn: data
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ano
+		dataType: int64
+		formatString: 0
+		lineageTag: 238c2c0c-48ca-4e92-a20e-f055c48875ae
+		summarizeBy: none
+		sourceColumn: ano
+
+	column mes_num
+		dataType: int64
+		formatString: 0
+		lineageTag: 8b285988-d224-43a8-be1e-8c9b29e9226b
+		summarizeBy: none
+		sourceColumn: mes_num
+
+	column mes
+		dataType: string
+		lineageTag: 16e820a2-26cd-4a18-9fb0-0663b293f121
+		summarizeBy: none
+		sourceColumn: mes
+		sortByColumn: mes_num
+
+	column trimestre
+		dataType: string
+		lineageTag: be34ca8a-2c20-4a4c-a931-eee977323bb6
+		summarizeBy: none
+		sourceColumn: trimestre
+
+	column dia_semana_num
+		dataType: int64
+		formatString: 0
+		lineageTag: 611870aa-a5c5-41c0-8783-48d4a0f548cd
+		summarizeBy: none
+		sourceColumn: dia_semana_num
+
+	column dia_semana
+		dataType: string
+		lineageTag: a24e68f4-3a6c-4b63-96b4-0a8eff32a66a
+		summarizeBy: none
+		sourceColumn: dia_semana
+		sortByColumn: dia_semana_num
+
+	column ano_mes
+		dataType: string
+		lineageTag: 0232ed3e-519b-430a-83b7-066cb567e461
+		summarizeBy: none
+		sourceColumn: ano_mes
+
+	partition dim_calendario = m
+		mode: import
+		source =
+				let
+					Datas = List.Dates(#date(2024,1,1), Duration.Days(#date(2025,12,31) - #date(2024,1,1)) + 1, #duration(1,0,0,0)),
+					Tabela = Table.FromList(Datas, Splitter.SplitByNothing(), {"data"}, null, ExtraValues.Error),
+					Tipo = Table.TransformColumnTypes(Tabela, {{"data", type date}}),
+					Ano = Table.AddColumn(Tipo, "ano", each Date.Year([data]), Int64.Type),
+					MesNum = Table.AddColumn(Ano, "mes_num", each Date.Month([data]), Int64.Type),
+					Mes = Table.AddColumn(MesNum, "mes", each Text.Proper(Text.Start(Date.MonthName([data], "pt-BR"), 3)), type text),
+					Tri = Table.AddColumn(Mes, "trimestre", each "T" & Text.From(Date.QuarterOfYear([data])), type text),
+					DiaNum = Table.AddColumn(Tri, "dia_semana_num", each Date.DayOfWeek([data], Day.Monday) + 1, Int64.Type),
+					Dia = Table.AddColumn(DiaNum, "dia_semana", each Text.Proper(Text.Start(Date.DayOfWeekName([data], "pt-BR"), 3)), type text),
+					AnoMes = Table.AddColumn(Dia, "ano_mes", each Date.ToText([data], "yyyy-MM"), type text)
+				in
+					AnoMes
+

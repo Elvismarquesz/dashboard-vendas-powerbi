@@ -1,0 +1,43 @@
+table dim_cliente
+	lineageTag: cb3d0b60-6102-4a14-bcae-8594e8346eec
+
+	column id_cliente
+		dataType: int64
+		lineageTag: d2e73ec1-f88c-4209-8f1d-c48efb38d531
+		summarizeBy: none
+		sourceColumn: id_cliente
+
+	column cliente
+		dataType: string
+		lineageTag: e60471fd-c043-4fed-aafa-93384702e6eb
+		summarizeBy: none
+		sourceColumn: cliente
+
+	column segmento
+		dataType: string
+		lineageTag: 5c6779e9-7254-485a-9a32-3081d9bc80d0
+		summarizeBy: none
+		sourceColumn: segmento
+
+	column regiao
+		dataType: string
+		lineageTag: e854c83f-54fa-4935-b8e5-5d41eb8b05c1
+		summarizeBy: none
+		sourceColumn: regiao
+
+	column estado
+		dataType: string
+		lineageTag: c0bc97fa-e254-4e13-9e71-72de8f9a0ef7
+		summarizeBy: none
+		sourceColumn: estado
+
+	partition dim_cliente = m
+		mode: import
+		source =
+				let
+					Fonte = Csv.Document(Binary.Decompress(Binary.FromText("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", BinaryEncoding.Base64), Compression.Deflate), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Cab = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+					Tipos = Table.TransformColumnTypes(Cab, {{"id_cliente", Int64.Type}, {"cliente", type text}, {"segmento", type text}, {"regiao", type text}, {"estado", type text}}, "en-US")
+				in
+					Tipos
+
